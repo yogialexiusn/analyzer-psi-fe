@@ -1,0 +1,9 @@
+bentar dulu deh sebelum kesna ,kita bahas struktur project dulu.
+Saya mau bikin aplikasi yang menyediakan banyak libraly buku yang siap baca dengan pdf. Jadi klik card bukunya bisa baca dari website dan ringan bisa sambil scroll.
+beberapa fiturnya
+1. ada fitur login, logout, register
+2. saat pertama kali akses langsung keluar list 10 card buku kayak landing page awal
+3. setelah login ada sidebar
+4. ada filter buku, ada favorite buku, ada simpan halaman yang sedang baca
+5. keunggan website ini ringan banget. oas buka bukunya gaberat. dengan cara partial loading. misal bukunya 40mb tapi didownload 2mb 2mb 2mb sambil scroll
+6. 

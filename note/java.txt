@@ -1,0 +1,47 @@
+3️⃣ Contoh implementasi backend Spring Boot
+
+Login endpoint:
+
+@PostMapping("/login")
+public ResponseEntity<?> login(@RequestBody LoginRequest request) {
+    User user = userRepository.findByEmail(request.getEmail())
+        .orElseThrow(() -> new RuntimeException("User not found"));
+
+    if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+        throw new RuntimeException("Invalid password");
+    }
+
+    String accessToken = tokenService.generateAccessToken(user);
+    String refreshToken = tokenService.generateRefreshToken(user);
+
+    // simpan refresh token di DB / Redis
+    tokenService.saveRefreshToken(user.getId(), refreshToken);
+
+    Map<String, Object> data = new HashMap<>();
+    data.put("access_token", accessToken);
+    data.put("refresh_token", refreshToken);
+    data.put("expires_in", 900); // 15 menit
+    data.put("token_type", "Bearer");
+    data.put("user", Map.of("id", user.getId(), "email", user.getEmail(), "name", user.getName()));
+
+    return ResponseEntity.ok(Map.of("data", data));
+}
+
+
+Refresh token endpoint:
+
+@PostMapping("/refresh")
+public ResponseEntity<?> refreshToken(@RequestBody Map<String, String> body) {
+    String refreshToken = body.get("refresh_token");
+
+    if (!tokenService.isValid(refreshToken)) {
+        return ResponseEntity.status(401).body(Map.of("status", "error", "message", "Invalid refresh token"));
+    }
+
+    String userId = tokenService.getUserIdFromRefresh(refreshToken);
+    User user = userRepository.findById(userId).orElseThrow();
+
+    String newAccessToken = tokenService.generateAccessToken(user);
+
+    return ResponseEntity.ok(Map.of("access_token", newAccessToken, "expires_in", 900));
+}
